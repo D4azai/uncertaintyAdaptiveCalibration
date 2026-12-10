@@ -1,0 +1,35 @@
+---
+title: "When strong blur looks like clean data"
+subtitle: "CIFAR-10 development note"
+format:
+  typst:
+    keep-typ: true
+  pdf:
+    documentclass: article
+    pdf-engine: xelatex
+    latex-auto-install: false
+    keep-tex: true
+---
+
+## Question
+
+Can the mean confidence of a batch tell us which calibration temperature to use? We tested a frozen ResNet-18 trained for one epoch on 40,000 CIFAR-10 images. The selector compared the mean top-class probability of 128 unlabeled context images with the means of three labeled surrogate sets, then used the temperature from the nearest set.
+
+## Observation
+
+Under strong blur, mean confidence on the 512-image context pool was **56.2%**, close to **57.3%** on the clean calibration set. On the same 488 query images, accuracy fell from **51.4%** when clean to **16.6%** under blur. Across all 20 context draws, the selector chose the clean temperature.
+
+| Surrogates and target | Clean TS | Pooled TS | Adaptive selection |
+|:----------------------|---------:|----------:|-------------------:|
+| Noise to strong blur  | 2.823 | 2.239 | 2.823 |
+| Blur to strong noise  | 3.683 | 2.576 | 3.683 |
+
+Table: Mean negative log-likelihood in nats at context size 128. Lower is better. TS denotes temperature scaling.
+
+## Interpretation
+
+Strong blur produced a close match on mean confidence despite a large accuracy loss. In the reverse direction, strong noise put the target mean above every blur surrogate. Checking whether a batch lies outside the observed confidence range could flag the second case while missing the first.
+
+The experiment used one early checkpoint and shared query images across context draws. The next test is whether this pattern persists across training stages and independent seeds.
+
+[Experiment, frozen logits, and paired results](https://github.com/D4azai/uncertaintyAdaptiveCalibration/tree/cb80b38f7c67c246d6d9f08d3b7728428e40f3f0/studies/resnet18)
