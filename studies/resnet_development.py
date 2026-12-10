@@ -83,7 +83,14 @@ def mean_top_probability(z):
 
 
 def experiment(
-    archive, output, epochs, threads, device, init_seed=17, each_epoch=False
+    archive,
+    output,
+    epochs,
+    threads,
+    device,
+    init_seed=17,
+    each_epoch=False,
+    snapshot_epochs=(),
 ):
     torch.manual_seed(init_seed)
     torch.set_num_threads(threads)
@@ -134,9 +141,14 @@ def experiment(
             }
         )
         print(history[-1], flush=True)
-        if each_epoch or epoch + 1 == epochs:
-            destination = output / f"epoch-{epoch + 1}" if each_epoch else output
+        if each_epoch or epoch + 1 in snapshot_epochs or epoch + 1 == epochs:
+            destination = (
+                output / f"epoch-{epoch + 1}"
+                if each_epoch or snapshot_epochs
+                else output
+            )
             destination.mkdir(parents=True, exist_ok=True)
+            torch.save(optimizer.state_dict(), destination / "optimizer.pt")
             evaluate_checkpoint(
                 model,
                 images,
@@ -259,7 +271,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Audit and save each epoch in a separate directory.",
     )
+    parser.add_argument(
+        "--snapshot-epochs",
+        nargs="+",
+        type=int,
+        default=(),
+        help="Evaluate these epochs and the final epoch in separate directories.",
+    )
     args = parser.parse_args()
+    if any(e < 1 or e > args.epochs for e in args.snapshot_epochs):
+        parser.error("snapshot epochs must be within the training run")
     if min(args.epochs, args.threads) < 1:
         parser.error("epochs and threads must be positive")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -271,4 +292,5 @@ if __name__ == "__main__":
         torch.device(args.device),
         args.init_seed,
         args.each_epoch,
+        args.snapshot_epochs,
     )
