@@ -1,0 +1,22 @@
+{
+  "train": {
+    "n": 40000,
+    "id_sha256": "638db3eec21caf803fe4bd6f936d723d56ed7ce0b4a3f797cfd21cd4cc36724c"
+  },
+  "calibration": {
+    "n": 5000,
+    "id_sha256": "fc0b3f9ceaff124307bdf43b727b7e1e62954eb131fa471a642265eb95ccf610"
+  },
+  "development": {
+    "n": 5000,
+    "id_sha256": "6001ec155047802cac0bcf9f16b038ac18df01a3885a3c7aaa7263b5abb59948"
+  },
+  "test_context": {
+    "n": 2000,
+    "id_sha256": "d8a767b77079214435e5dad6244cb714abc9d93fc3bd4e2c44151e766e160551"
+  },
+  "test_query": {
+    "n": 8000,
+    "id_sha256": "6559517e0ac8055d591b3cd4e38f585f2ccd8800da2b9c22e8320574ec51e451"
+  }
+}

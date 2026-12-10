@@ -37,3 +37,7 @@ Values are mean query NLL in nats over seeds with context size 128. Lower is bet
 | Split manifest | Use original CIFAR batch order for IDs. Stratify the training split once with split seed 17, fixed across model seeds. Assign 4,000/500/500 IDs per class to training/calibration/development. Permute test IDs independently with NumPy PCG64 seed 17; first 2,000 are context, remainder are query. Archive and hash actual ID arrays against verified input archives before any CIFAR training. |
 
 No CIFAR data, checkpoint or confirmatory label was used for this development run. Expected hashes above are upstream values. Remaining gates are local archive verification, materialized split manifests, measured training time, Wang method extraction, and a CIFAR development-only baseline run. Do not use these Digits results to tune against held-out CIFAR families.
+
+## CIFAR-10 development update
+
+The archive, materialized split IDs, and one-seed CPU development comparison have now been verified. See the [development run record](../studies/cifar10/README.md). ResNet training and the detailed Wang comparator audit remain open.
