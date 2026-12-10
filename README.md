@@ -1,6 +1,10 @@
-# Uncertainty Quantification and Adaptive Calibration Under Distribution Shift
+# Uncertainty Quantification and Adaptive Calibration in Deep Neural Networks Under Distribution Shift
 
 When a neural network trained on clean images encounters noisier inputs, does a temperature fitted on clean data still improve its probability estimates? This CPU-only pilot establishes a baseline for testing adaptive calibration.
+
+## Research program
+
+Start with the [roadmap](docs/ROADMAP.md), [scientific protocol](docs/PROTOCOL.md), and [literature map](docs/LITERATURE.md). The existing Digits experiment is exploratory. The confirmatory benchmark and adaptive algorithm are planned.
 
 ## Run the baseline
 
