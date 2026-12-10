@@ -1,0 +1,14 @@
+{
+  "torch": "2.6.0+cpu",
+  "device": "cpu",
+  "threads": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.5533139389038086,
+      "seconds": 494.707753678
+    }
+  ],
+  "parameters": 11173962,
+  "n_query": 488
+}

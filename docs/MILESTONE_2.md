@@ -41,3 +41,5 @@ No CIFAR data, checkpoint or confirmatory label was used for this development ru
 ## CIFAR-10 development update
 
 The archive, materialized split IDs, and one-seed CPU development comparison have now been verified. See the [development run record](../studies/cifar10/README.md). ResNet training and the detailed Wang comparator audit remain open.
+
+The [one-epoch ResNet-18 development study](../studies/resnet18/README.md) now measures CPU training cost and tests both transfer directions. The three-seed confirmatory benchmark remains pending.
