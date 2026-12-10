@@ -82,8 +82,10 @@ def mean_top_probability(z):
     return (1 / np.exp(z - z.max(1, keepdims=True)).sum(1)).mean()
 
 
-def experiment(archive, output, epochs, threads, device):
-    torch.manual_seed(17)
+def experiment(
+    archive, output, epochs, threads, device, init_seed=17, each_epoch=False
+):
+    torch.manual_seed(init_seed)
     torch.set_num_threads(threads)
     torch.use_deterministic_algorithms(True)
     images, labels = load_training(archive)
@@ -132,6 +134,25 @@ def experiment(archive, output, epochs, threads, device):
             }
         )
         print(history[-1], flush=True)
+        if each_epoch or epoch + 1 == epochs:
+            destination = output / f"epoch-{epoch + 1}" if each_epoch else output
+            destination.mkdir(parents=True, exist_ok=True)
+            evaluate_checkpoint(
+                model,
+                images,
+                labels,
+                splits,
+                destination,
+                device,
+                threads,
+                history,
+                init_seed,
+            )
+
+
+def evaluate_checkpoint(
+    model, images, labels, splits, output, device, threads, history, init_seed
+):
     torch.save(model.state_dict(), output / "weights.pt")
 
     # The same stratified 100 images per class in each role, fixed before running.
@@ -212,6 +233,8 @@ def experiment(archive, output, epochs, threads, device):
         writer.writerows(rows)
     metadata = {
         "torch": torch.__version__,
+        "init_seed": init_seed,
+        "training_order_seed": 17,
         "device": str(device),
         "threads": threads,
         "history": history,
@@ -230,10 +253,22 @@ if __name__ == "__main__":
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--init-seed", type=int, default=17)
+    parser.add_argument(
+        "--each-epoch",
+        action="store_true",
+        help="Audit and save each epoch in a separate directory.",
+    )
     args = parser.parse_args()
     if min(args.epochs, args.threads) < 1:
         parser.error("epochs and threads must be positive")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     experiment(
-        args.archive, args.output, args.epochs, args.threads, torch.device(args.device)
+        args.archive,
+        args.output,
+        args.epochs,
+        args.threads,
+        torch.device(args.device),
+        args.init_seed,
+        args.each_epoch,
     )
