@@ -1,0 +1,16 @@
+{
+  "torch": "2.6.0+cpu",
+  "init_seed": 29,
+  "training_order_seed": 17,
+  "device": "cpu",
+  "threads": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.536087313079834,
+      "seconds": 499.58184626799994
+    }
+  ],
+  "parameters": 11173962,
+  "n_query": 488
+}
