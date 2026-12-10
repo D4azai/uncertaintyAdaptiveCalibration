@@ -1,0 +1,35 @@
+---
+title: "Does the blur result replicate?"
+subtitle: "An early-checkpoint CIFAR-10 development study"
+format:
+  typst:
+    keep-typ: true
+  pdf:
+    documentclass: article
+    geometry: margin=0.75in
+    pdf-engine: xelatex
+    latex-auto-install: false
+    keep-tex: true
+---
+
+## Matched comparisons
+
+A ResNet-18 trained for one epoch selected the clean calibration temperature under strong blur. We changed the initialization from seed 17 to 29, held minibatch order fixed, then continued seed 29 for a second epoch. All checkpoints used the same 40,000 training images, surrogate corruptions, calibration IDs, context draws and 488 scoring images.
+
+| Seed | Epoch | Clean conf. | Blur conf. | Clean picks on blur | Blur Δ | Noise Δ |
+|----:|----:|-------:|-------:|--------:|------:|------:|
+| 17 | 1 | 57.3% | 56.2% | 20/20 | +0.584 | +1.107 |
+| 29 | 1 | 56.9% | 50.4% | 20/20 | +0.233 | +0.997 |
+| 29 | 2 | 67.2% | 56.7% | 0/20 | +0.037 | +1.778 |
+
+Confidence is the mean top-class probability on the clean calibration set or strong-blur context pool. Clean picks count selections in 20 draws of 128 context images. Δ is adaptive selection minus pooled temperature scaling in mean query NLL (nats). Positive values favor pooling. Each transfer direction uses the other corruption family for calibration.
+
+## What changed
+
+Both one-epoch checkpoints selected clean for every strong-blur draw. At epoch two, all 20 draws selected the moderate-noise surrogate. The NLL penalty against pooling shrank to 0.037 nats. In the reverse direction, strong-noise mean confidence (67.8%) stayed close to clean calibration confidence (67.2%), even as query accuracy fell from 61.5% to 16.4%. The choice of clean under blur depends on training stage; the misleading confidence match can also occur under noise.
+
+## Scope
+
+The initialization comparison holds training duration fixed. The training-stage comparison follows one trajectory. The overlapping context draws measure variability on a fixed pool and share query images. Any wider claim about converged classifiers or unseen corruption families needs independent evaluation.
+
+[Protocol, per-condition results and archived logits](https://github.com/D4azai/uncertaintyAdaptiveCalibration/tree/main/studies/resnet18/replication)
