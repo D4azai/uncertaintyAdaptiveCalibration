@@ -91,6 +91,7 @@ def experiment(
     init_seed=17,
     each_epoch=False,
     snapshot_epochs=(),
+    recovery_file=None,
 ):
     torch.manual_seed(init_seed)
     torch.set_num_threads(threads)
@@ -115,12 +116,43 @@ def experiment(
     )
     rng = np.random.default_rng(17)
     history = []
-    for epoch in range(epochs):
+    resume_step = 0
+    partial_loss = 0.0
+    prior_seconds = 0.0
+    signature = (
+        init_seed,
+        threads,
+        str(device),
+        str(torch.__version__),
+        "resnet18-sgd-v1",
+    )
+    if recovery_file is not None:
+        recovery_file.parent.mkdir(parents=True, exist_ok=True)
+        if recovery_file.exists():
+            state = torch.load(recovery_file, weights_only=True, map_location=device)
+            if tuple(state["signature"]) != signature:
+                raise ValueError(
+                    "Recovery checkpoint configuration differs from this run"
+                )
+            model.load_state_dict(state["model"])
+            optimizer.load_state_dict(state["optimizer"])
+            history = state["history"]
+            resume_step, partial_loss, prior_seconds = (
+                state["step"],
+                state["total"],
+                state["seconds"],
+            )
+            for _ in history:
+                rng.permutation(splits["train"])
+            del state
+    for epoch in range(len(history), epochs):
         start = time.monotonic()
         model.train()
-        total = 0.0
+        total = partial_loss
         order = rng.permutation(splits["train"])
         for step, ids in enumerate(np.array_split(order, len(order) // 64)):
+            if step < resume_step:
+                continue
             x = tensors(images[ids].astype(np.float32) / 255, device)
             y = torch.from_numpy(labels[ids]).to(device)
             optimizer.zero_grad(set_to_none=True)
@@ -128,6 +160,21 @@ def experiment(
             loss.backward()
             optimizer.step()
             total += float(loss.detach()) * len(ids)
+            if recovery_file is not None and (step + 1) % 125 == 0:
+                temporary = recovery_file.with_name(recovery_file.name + ".partial")
+                torch.save(
+                    {
+                        "signature": signature,
+                        "model": model.state_dict(),
+                        "optimizer": optimizer.state_dict(),
+                        "history": history,
+                        "step": step + 1,
+                        "total": total,
+                        "seconds": prior_seconds + time.monotonic() - start,
+                    },
+                    temporary,
+                )
+                temporary.replace(recovery_file)
             if step == 9:
                 print(
                     f"epoch {epoch + 1}: first 640 examples in {time.monotonic() - start:.1f}s",
@@ -137,9 +184,10 @@ def experiment(
             {
                 "epoch": epoch + 1,
                 "train_loss": total / len(order),
-                "seconds": time.monotonic() - start,
+                "seconds": prior_seconds + time.monotonic() - start,
             }
         )
+        resume_step, partial_loss, prior_seconds = 0, 0.0, 0.0
         print(history[-1], flush=True)
         if each_epoch or epoch + 1 in snapshot_epochs or epoch + 1 == epochs:
             destination = (
@@ -278,6 +326,11 @@ if __name__ == "__main__":
         default=(),
         help="Evaluate these epochs and the final epoch in separate directories.",
     )
+    parser.add_argument(
+        "--recovery-file",
+        type=Path,
+        help="Atomically save and resume this run every 125 minibatches.",
+    )
     args = parser.parse_args()
     if any(e < 1 or e > args.epochs for e in args.snapshot_epochs):
         parser.error("snapshot epochs must be within the training run")
@@ -293,4 +346,5 @@ if __name__ == "__main__":
         args.init_seed,
         args.each_epoch,
         args.snapshot_epochs,
+        args.recovery_file,
     )
