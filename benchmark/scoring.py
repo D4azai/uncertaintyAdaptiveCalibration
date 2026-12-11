@@ -36,3 +36,25 @@ def score(query_logits, query_ids, label_ids, labels, temperature):
     except KeyError as exc:
         raise ValueError("Missing labeled query image") from exc
     return evaluate(z, aligned, temperature)
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("queries", type=Path, help="NPZ with ids and logits")
+    parser.add_argument("labels", type=Path, help="Scorer-only NPZ with ids and labels")
+    parser.add_argument("decision", type=Path, help="JSON emitted by benchmark.deploy")
+    args = parser.parse_args()
+    t = json.loads(args.decision.read_text())["temperature"]
+    with (
+        np.load(args.queries, allow_pickle=False) as query,
+        np.load(args.labels, allow_pickle=False) as target,
+    ):
+        print(
+            json.dumps(
+                score(query["logits"], query["ids"], target["ids"], target["labels"], t)
+            )
+        )
