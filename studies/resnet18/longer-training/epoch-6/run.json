@@ -1,0 +1,41 @@
+{
+  "torch": "2.6.0+cpu",
+  "init_seed": 29,
+  "training_order_seed": 17,
+  "device": "cpu",
+  "threads": 4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.536087313079834,
+      "seconds": 510.09788548800003
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.9742085736274719,
+      "seconds": 501.1993093870001
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.7251192160129547,
+      "seconds": 516.93974443
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5836640323638916,
+      "seconds": 524.9799147470001
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4799780329465866,
+      "seconds": 532.3423863450003
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.391955510187149,
+      "seconds": 459.30320709399984
+    }
+  ],
+  "parameters": 11173962,
+  "n_query": 488
+}

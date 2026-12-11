@@ -1,0 +1,32 @@
+---
+title: "Does the confidence mismatch persist at epoch six?"
+subtitle: "Seed-29 ResNet-18 on CIFAR-10 development data"
+format:
+  typst:
+    keep-typ: true
+  pdf:
+    documentclass: article
+    pdf-engine: xelatex
+    geometry: margin=0.75in
+    latex-auto-install: false
+    keep-tex: true
+---
+
+## Paired checkpoint comparison
+
+At epoch two, strong noise barely changed mean confidence while accuracy fell sharply. Before inspecting epoch six, we defined a descriptive recurrence criterion: the shift must change mean confidence by at most five percentage points in absolute value while reducing accuracy by at least twenty points. We replayed training from initialization to preserve SGD momentum. The epoch-two weights, logits and score table matched the archived run byte for byte.
+
+| Shift | Epoch | Confidence gap (pp) | Accuracy drop (pp) | Clean picks | NLL penalty |
+|:------|-----:|-----:|-----:|----:|-----:|
+| Noise | 2 | +0.6 | +45.1 | 20/20 | +1.778 |
+| Noise | 6 | +2.7 | +66.4 | 20/20 | +1.379 |
+| Blur | 2 | -10.5 | +39.8 | 0/20 | +0.037 |
+| Blur | 6 | -25.9 | +55.3 | 0/20 | -0.001 |
+
+Confidence gap compares 512 shifted context images with 1,000 clean calibration images. Accuracy drop compares clean and shifted versions of the same 488 queries. Clean picks count how often a 128-image context selected the clean surrogate over 20 draws. The penalty is adaptive minus pooled negative log-likelihood in nats; positive values favor pooling.
+
+## Primary result
+
+At epoch six, strong noise met the predeclared criterion. Relative to epoch two, the adaptive-minus-pooled NLL contrast changed by -0.399 nats (paired conditional 95% interval -0.577 to -0.220). The interval measures query sampling variability for these checkpoints and context draws. A single training trajectory cannot estimate variability across initializations.
+
+[Protocol, scores, frozen logits and analysis](https://github.com/D4azai/uncertaintyAdaptiveCalibration/tree/main/studies/resnet18/longer-training)
