@@ -1,0 +1,11 @@
+{
+  "easy_temperature": 1.3261987694647135,
+  "hard_temperature": 2.7006606801765374,
+  "d": 9,
+  "easy_n": 1000,
+  "hard_n": 258,
+  "hard_unique_n": 257,
+  "hard_correct_n": 25,
+  "calibration_mean_confidence": 0.8273392423932557,
+  "n_query": 488
+}
