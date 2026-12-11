@@ -49,3 +49,7 @@ The [one-epoch ResNet-18 development study](../studies/resnet18/README.md) now m
 The [prespecified seed-43 comparison](../studies/resnet18/seed43/README.md) used the seed-29 data and minibatch order. Seed 43 missed the confidence criterion (−8.9 percentage points) despite a 62.7-point accuracy drop. On strong noise SAC incurred 0.375 additional NLL nats relative to pooled scaling, compared with 1.379 for seed 29. Strong blur yielded a smaller contrast in the opposite direction. These two initializations identify sensitivity worth testing on held-out shifts. They cannot estimate performance across domains.
 
 The [ACE feasibility audit](../studies/resnet18/ace-audit/README.md) documents prior work on finite target batches and a separate retrospective experiment on seed 29. The Wang comparator audit and confirmatory benchmark remain open.
+
+## Advancement decision
+
+The [decision record](M2_DECISION.md) documents the comparative-study pivot, evidence for the roadmap gate, and the unavailable Wang manuscript. The [engineering benchmark](../benchmark/README.md) implements the next milestone.

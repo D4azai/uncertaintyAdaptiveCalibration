@@ -1,0 +1,29 @@
+{
+  "design_version": "0.2",
+  "stage": "fixed evaluation design before held-out scoring",
+  "classifier_seeds": [17, 29, 43],
+  "development_families": ["noise", "blur"],
+  "evaluation_families": {
+    "weather": ["snow", "frost", "fog", "brightness"],
+    "digital": ["contrast", "elastic_transform", "pixelate", "jpeg_compression"]
+  },
+  "severities": [1, 2, 3, 4, 5],
+  "test_split_rng": "PCG64",
+  "test_split_seed": 17,
+  "context_pool": 2000,
+  "query_count": 8000,
+  "context_seed": 43,
+  "repeats": 20,
+  "nested_sizes": [16, 32, 128, 512],
+  "primary_size": 128,
+  "temperature_bounds": [0.05, 20],
+  "primary_metric": "mean query NLL in nats",
+  "primary_contrast": "adaptive minus matched family-balanced pooled temperature scaling",
+  "averaging": "equal seeds, families, corruptions within family, severities within corruption and context repeats",
+  "paired_query_bootstrap_draws": 2000,
+  "paired_query_bootstrap_seed": 53,
+  "secondary_metrics": ["accuracy", "summed multiclass Brier", "15-bin equal-width top-label ECE"],
+  "diagnostics": ["equal-mass ECE", "reliability counts", "clean NLL", "context timing", "context variability", "seed range", "worst-family loss"],
+  "oracle": "separate diagnostic using only labels of the drawn context",
+  "remaining_before_confirmatory_run": ["development-family model selection", "classifier training-budget lock", "immutable code and artifact manifest"]
+}
